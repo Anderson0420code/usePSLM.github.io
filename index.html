@@ -11,10 +11,12 @@
     h1 { margin-bottom: 8px; }
     .subtitle { color: #666; margin-top: 0; }
     .card { border: 1px solid #8885; border-radius: 12px; padding: 18px 20px; margin: 18px 0; }
-    .key { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; background: #8882; border-radius: 6px; padding: 3px 7px; user-select: all; }
     .warning { border-left: 5px solid #d97706; background: #f59e0b15; }
-    a.button { display: inline-block; margin: 6px 10px 6px 0; padding: 10px 14px; border-radius: 8px; background: #2563eb; color: white; text-decoration: none; font-weight: 700; }
+    a.button, button { display: inline-block; margin: 6px 10px 6px 0; padding: 10px 14px; border: 0; border-radius: 8px; background: #2563eb; color: white; text-decoration: none; font: inherit; font-weight: 700; cursor: pointer; }
     a.button.secondary { background: #475569; }
+    input { max-width: 100%; padding: 10px; border: 1px solid #8888; border-radius: 8px; font: inherit; }
+    code { overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
     ul { padding-left: 22px; }
   </style>
 </head>
@@ -26,32 +28,93 @@
 
   <section class="card warning">
     <strong>安全提醒：</strong>
-    <p>下載並執行二進位檔案前，請確認檔案來源並使用防毒軟體掃描。此網頁中的金鑰是公開資訊，無法用來保護檔案或驗證下載者身分。</p>
+    <p>下載並執行二進位檔案前，請確認檔案來源並使用防毒軟體掃描。SHA-256 可用來比對檔案完整性，但不能證明檔案安全或來源可信。</p>
+    <p>此頁面使用靜態託管，輸入金鑰只控制頁面顯示，不能保護檔案或限制直接下載。</p>
   </section>
 
   <section class="card">
-    <h2>下載檔案</h2>
-    <p>
-      <a class="button" href="./PSLM_installer.exe" download>下載安裝程式（PSLM_installer.exe）</a>
-      <a class="button" href="./PSLM.exe" download>下載 PSLM（PSLM.exe）</a>
-    </p>
+    <h2>輸入下載金鑰</h2>
+    <form id="key-form">
+      <label for="access-key">下載金鑰：</label>
+      <input id="access-key" type="password" autocomplete="off" required>
+      <button type="submit">確認</button>
+    </form>
+    <p id="key-status" role="status" aria-live="polite"></p>
   </section>
 
-  <section class="card">
-    <h2>原始碼</h2>
-    <ul>
-      <li><a href="./PSLM.cs">PSLM.cs</a></li>
-      <li><a href="./PSLM_installer.cs">PSLM_installer.cs</a></li>
-    </ul>
-  </section>
+  <div id="download-content" hidden>
+    <section class="card">
+      <h2>下載檔案</h2>
+      <p>
+        <a class="button" href="./PSLM_installer.exe" download>下載安裝程式（PSLM_installer.exe）</a>
+        <a class="button" href="./PSLM.exe" download>下載 PSLM（PSLM.exe）</a>
+      </p>
+    </section>
 
-  <section class="card">
-    <h2>下載金鑰（SHA-256）</h2>
-    <p><span class="key">pslm2026download-abcd-1234</span></p>
-  </section>
+    <section class="card">
+      <h2>原始碼</h2>
+      <ul>
+        <li><a href="./PSLM.cs">PSLM.cs</a></li>
+        <li><a href="./PSLM_installer.cs">PSLM_installer.cs</a></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>檔案 SHA-256</h2>
+      <p id="hash-status" role="status" aria-live="polite">正在計算檔案雜湊值……</p>
+      <ul id="hash-list"></ul>
+    </section>
+  </div>
 
   <footer>
     <p><small>檔案託管於 GitHub。執行前請自行確認授權與來源。</small></p>
   </footer>
+
+  <script>
+    // This is only a client-side display gate; it is not access control.
+    const expectedKey = "pslm2026download-abcd-1234";
+    const files = ["PSLM_installer.exe", "PSLM.exe", "PSLM.cs", "PSLM_installer.cs"];
+    const form = document.getElementById("key-form");
+    const keyInput = document.getElementById("access-key");
+    const keyStatus = document.getElementById("key-status");
+    const downloadContent = document.getElementById("download-content");
+    const hashStatus = document.getElementById("hash-status");
+    const hashList = document.getElementById("hash-list");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (keyInput.value !== expectedKey) {
+        keyStatus.textContent = "金鑰不正確，請再試一次。";
+        downloadContent.hidden = true;
+        return;
+      }
+
+      keyStatus.textContent = "金鑰正確。";
+      downloadContent.hidden = false;
+      keyInput.value = "";
+      hashList.replaceChildren();
+      hashStatus.textContent = "正在計算檔案雜湊值……";
+
+      try {
+        for (const file of files) {
+          const response = await fetch(`./${file}`);
+          if (!response.ok) throw new Error(`${file}（HTTP ${response.status}）`);
+          const bytes = await response.arrayBuffer();
+          const digest = await crypto.subtle.digest("SHA-256", bytes);
+          const sha256 = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+          const item = document.createElement("li");
+          const name = document.createElement("strong");
+          const hash = document.createElement("code");
+          name.textContent = `${file}: `;
+          hash.textContent = sha256;
+          item.append(name, hash);
+          hashList.append(item);
+        }
+        hashStatus.textContent = "已計算以下檔案的 SHA-256：";
+      } catch (error) {
+        hashStatus.textContent = `無法計算雜湊值：${error.message}。請確認四個檔案已上傳，並透過 HTTPS 開啟此頁面。`;
+      }
+    });
+  </script>
 </body>
 </html>
