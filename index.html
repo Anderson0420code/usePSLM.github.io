@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PSLM 原始碼與 Windows 執行檔下載頁">
+  <title>PSLM 下載中心</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { max-width: 860px; margin: 48px auto; padding: 0 20px; font-family: system-ui, -apple-system, "Microsoft JhengHei", "PingFang TC", sans-serif; line-height: 1.6; }
+    h1 { margin-bottom: 8px; }
+    .subtitle { color: #666; margin-top: 0; }
+    .card { border: 1px solid #8885; border-radius: 12px; padding: 18px 20px; margin: 18px 0; }
+    .key { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; background: #8882; border-radius: 6px; padding: 3px 7px; user-select: all; }
+    .warning { border-left: 5px solid #d97706; background: #f59e0b15; }
+    a.button { display: inline-block; margin: 6px 10px 6px 0; padding: 10px 14px; border-radius: 8px; background: #2563eb; color: white; text-decoration: none; font-weight: 700; }
+    a.button.secondary { background: #475569; }
+    ul { padding-left: 22px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PSLM 下載中心</h1>
+    <p class="subtitle">原始碼與 Windows 執行檔</p>
+  </header>
+
+  <section class="card warning">
+    <strong>安全提醒：</strong>
+    <p>下載並執行二進位檔案前，請確認檔案來源並使用防毒軟體掃描。此網頁中的金鑰是公開資訊，無法用來保護檔案或驗證下載者身分。</p>
+  </section>
+
+  <section class="card">
+    <h2>下載檔案</h2>
+    <p>
+      <a class="button" href="./PSLM_installer.exe" download>下載安裝程式（PSLM_installer.exe）</a>
+      <a class="button" href="./PSLM.exe" download>下載 PSLM（PSLM.exe）</a>
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>原始碼</h2>
+    <ul>
+      <li><a href="./PSLM.cs">PSLM.cs</a></li>
+      <li><a href="./PSLM_installer.cs">PSLM_installer.cs</a></li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>下載金鑰（SHA-256）</h2>
+    <p><span class="key">pslm2026download-abcd-1234</span></p>
+  </section>
+
+  <footer>
+    <p><small>檔案託管於 GitHub。執行前請自行確認授權與來源。</small></p>
+  </footer>
+</body>
+</html>
